@@ -7,3 +7,8 @@ result-*
 
 # Ignore NixOS interactive test driver history
 **/.nixos-test-history
+
+# Local downloads (including partial files)
+/downloads/
+*.part
+*.ytdl
