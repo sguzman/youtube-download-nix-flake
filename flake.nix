@@ -31,12 +31,15 @@
               --output '%(title).180B [%(id)s].%(ext)s' \
               "$@"
           '';
+          jerma = pkgs.writeShellScriptBin "jerma" ''
+            exec ${download}/bin/download --paths "$HOME/Videos/youtube/jerma" "$@"
+          '';
           presets = builtins.mapAttrs (name: id:
             pkgs.writeShellScriptBin name ''
-              exec ${download}/bin/download "$@" -- 'https://www.youtube.com/watch?v=${id}'
+              exec ${jerma}/bin/jerma "$@" -- 'https://www.youtube.com/watch?v=${id}'
             ''
           ) videos;
-        in presets // { inherit download; default = download; };
+        in presets // { inherit download jerma; default = download; };
     in {
       packages = forAllSystems makePackages;
       apps = forAllSystems (system:
@@ -60,6 +63,8 @@
           smoke = pkgs.runCommand "downloader-smoke" { } ''
             ${packages.download}/bin/download --version
             ${packages.download}/bin/download --help > /dev/null
+            ${packages.jerma}/bin/jerma --version
+            grep -F 'Videos/youtube/jerma' ${packages.jerma}/bin/jerma
             ${pkgs.lib.getExe pkgs.deno} --version
             ${pkgs.ffmpeg-headless}/bin/ffmpeg -version
             ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList (name: _: ''

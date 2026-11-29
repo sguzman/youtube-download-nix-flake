@@ -16,11 +16,11 @@ Or run directly from any directory:
 nix run github:sguzman/youtube-download-nix-flake#jerma-gta6-2
 ```
 
-Downloads go into `./downloads/` relative to your current working directory, not the Nix store. Rerun the same command after a network interruption to resume where supported. Video files and partial downloads are ignored by Git.
+Jerma downloads go into `$HOME/Videos/youtube/jerma/` (on sguzman’s desktop, `/home/sguzman/Videos/youtube/jerma/`), regardless of the current directory. The generic downloader uses `./downloads/` relative to your current working directory. yt-dlp creates the destination as needed. Rerun the same command after a network interruption to resume where supported. Video files and partial downloads are ignored by Git.
 
 ## Jerma — Grand Theft Auto VI
 
-Each command downloads only the selected full stream. Part 2 is the recommended starting point if you already watched Part 1.
+Each preset downloads only the selected full stream into the Jerma directory. For any other Jerma video, run `nix run .#jerma -- URL`. Part 2 is the recommended starting point if you already watched Part 1.
 
 | Part | Command | Source |
 | --- | --- | --- |
@@ -31,12 +31,13 @@ Each command downloads only the selected full stream. Part 2 is the recommended 
 | 5 | `nix run .#jerma-gta6-5` | [YouTube](https://www.youtube.com/watch?v=tH6bWPf7q_8) |
 | 6 | `nix run .#jerma-gta6-6` | [YouTube](https://www.youtube.com/watch?v=dMShSWah7d0) |
 
-Part 4 is listed by the archive but its exact video ID was not independently located. Use the generic downloader with its URL once known.
+Part 4 is listed by the archive but its exact video ID was not independently located. Use the `jerma` app with its URL once known.
 
 ## Download anything
 
 ```sh
 nix run . -- 'https://www.youtube.com/watch?v=VIDEO_ID'
+nix run .#jerma -- 'https://www.youtube.com/watch?v=VIDEO_ID'
 nix run .#download -- -F 'https://www.youtube.com/watch?v=VIDEO_ID'
 nix run .#jerma-gta6-2 -- -f 'bv*[height<=720]+ba/b[height<=720]'
 nix run .#jerma-gta6-2 -- -P /path/to/videos
