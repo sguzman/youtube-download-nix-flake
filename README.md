@@ -39,11 +39,31 @@ Part 4 is listed by the archive but its exact video ID was not independently loc
 nix run . -- 'https://www.youtube.com/watch?v=VIDEO_ID'
 nix run .#jerma -- 'https://www.youtube.com/watch?v=VIDEO_ID'
 nix run .#download -- -F 'https://www.youtube.com/watch?v=VIDEO_ID'
-nix run .#jerma-gta6-2 -- -f 'bv*[height<=720]+ba/b[height<=720]'
+nix run .#jerma-gta6-2 -- --quality 720p
 nix run .#jerma-gta6-2 -- -P /path/to/videos
 ```
 
-Defaults: up to 1080p, separate video/audio merged without re-encoding into MKV when needed, resumable downloads, no overwrites, retries, no automatic playlist downloads. Additional yt-dlp flags override defaults. For a faster connection or more storage, pass `-f 'bv*+ba/b'` for unrestricted quality. To list available formats without downloading, use `-F`. Use `nix develop` for direct access to yt-dlp, FFmpeg and Deno.
+Defaults: up to 1080p, separate video/audio merged without re-encoding into MKV when needed, resumable downloads, no overwrites, retries, no automatic playlist downloads. Pass additional yt-dlp flags to override defaults (including `-f` for a custom format selector). For a faster connection or more storage, pass `-f 'bv*+ba/b'` for unrestricted quality. To list available formats without downloading, use `-F`. Use `nix develop` for direct access to yt-dlp, FFmpeg and Deno.
+
+## Video quality
+
+Every download defaults to the best available video at or below **1080p**. To choose another maximum resolution for one invocation, put `--quality` first after the Nix `--` separator. Both `720p` and `720` are accepted.
+
+```sh
+nix run .#jerma-gta6-2 -- --quality 720p
+nix run .#jerma-gta6-3 -- --quality 480p
+nix run .#jerma-gta6-5 -- --quality 1440p
+nix run .#jerma -- --quality 720p URL
+nix run . -- --quality 2160p URL
+```
+
+To persist an individual preset’s default, edit its entry in `flake.nix`, for example:
+
+```nix
+jerma-gta6-2 = { id = "vsXFw0WVbBg"; quality = 720; };
+```
+
+Leave `quality` out to inherit 1080p. A command-line `--quality` overrides that preset for the current invocation. yt-dlp chooses an available format at or below the requested height; this does not upscale or transcode footage. Existing completed files are not replaced automatically, and changing quality is best done before starting a download (rerun with the same quality to resume).
 
 ## Reproducibility
 
@@ -55,4 +75,4 @@ nix run .#download -- --version
 nix run .#jerma-gta6-2 -- --simulate
 ```
 
-The smoke check exercises the packaged tools without downloading media. The simulation checks live YouTube extraction separately. If YouTube changes its protocol, update the lock deliberately with `nix flake update nixpkgs`.
+The smoke check exercises the packaged tools without downloading media. The quality check uses a fake yt-dlp to verify defaults, preset settings, overrides and invalid arguments without a network request. The simulation checks live YouTube extraction separately. If YouTube changes its protocol, update the lock deliberately with `nix flake update nixpkgs`.
